@@ -1,4 +1,7 @@
-# Immich Lite
+# Spotter
+
+
+
 
 A self-hosted face-matching service for photo events. Users enroll a face profile,
 create or join events via share links / owner-approved join requests, upload photos,
@@ -8,6 +11,14 @@ and live SSE notifications.
 Built on the same **InsightFace** backend (RetinaFace detection + ArcFace embeddings)
 the full [Immich](https://github.com/immich-app/immich) project uses, so vectors stay
 compatible with the broader Immich ecosystem.
+
+Visit site here: [site](https://immich-lite.duckdns.org)
+
+
+
+https://github.com/user-attachments/assets/6bdb4a8c-cfc0-4ed4-b6c1-40ad7ee970d1
+
+
 
 ## Architecture
 
@@ -36,13 +47,6 @@ Two stores, two roles:
 - **Qdrant** — vectors only: `user_profiles` (one point per user) and `event_faces`
   (one point per detected face, payload-carried `event_id`/`photo_id`/`bbox`).
 
-### Status
-
-Phases 0–6 are complete (accounts/auth, face-profile enrollment, events, ingestion
-pipeline with a Celery worker, attendee-scoped matching + feed, notifications/join
-requests). Observability (structured JSON logs with correlation ids, Prometheus
-metrics, Grafana dashboards, alert rules) is also in place. See `docs/PROGRESS.md`
-for the full changelog and `docs/PHASES.md` for the roadmap.
 
 ## Quick start (Docker)
 
@@ -145,14 +149,3 @@ See `docs/TESTING.md` for the full breakdown.
   (`:9100`, internal), with alert rules that catch a dead worker / stalled queue.
 - **Dashboards** — Grafana on `:3001` (login `admin`/`admin`), "Immich Lite" dashboard
   auto-provisioned from `monitoring/grafana/`.
-
-## Notes
-
-- Memory model: photos are stored once under `output/photos/{event}/{photo}.jpg`
-  (bind-mounted `./output:/app/output`) and referenced everywhere by relative path —
-  nothing is copied for matching or delivery.
-- The frontend's auth is a JWT in `localStorage` via `frontend/src/lib/api.ts`; that
-  single module is the seam for moving to HttpOnly-cookie auth behind a Next.js proxy.
-- Qdrant has no foreign keys — points are soft-linked to Postgres via payload ids and
-  are orphaned if a `Photo`/`Event` row is deleted without explicit cleanup (tracked
-  as a hardening task in `docs/PHASES.md`).
